@@ -1,6 +1,6 @@
 {
  "_about": "Did early claims that AI caused or enabled an outage, breach or hack hold up? Each row is one public claim and what the official account later said. Hand-curated 2026-11-24 from a sourced search (five research passes, outcomes coded by one rubric, below), and checked again each week for the open ones.",
- "as_of": "2026-11-24",
+ "as_of": "2026-12-08",
  "rubric": {
   "outcomes": {
    "confirmed": [
@@ -645,6 +645,38 @@
    "official": null,
    "outcome": "open",
    "note": "No statement on the cause from Cursor, Anthropic or Railway.",
+   "cause_before_claim": false
+  },
+  {
+   "id": "rsa-2048-rumour-2026",
+   "incident": "2026-11",
+   "org": "RSA-2048 (public-key encryption)",
+   "sector": "Cryptography",
+   "what": "Posts on X said that a frontier AI lab had cracked 2048-bit RSA, the key size that protects most secure websites and online banking.",
+   "claim": {
+    "date": "2026-11-29",
+    "by": "Elon Musk, on X",
+    "kind": "commentator",
+    "text": "Replying to a developer's post that a frontier AI lab had cracked 2048-bit RSA, wrote \"I've heard this from a few people\". He named no lab and gave no evidence.",
+    "source": {
+     "outlet": "International Business Times UK",
+     "title": "Elon Musk Says He's Heard Rumours That an AI Lab Has Cracked the Encryption Used to Protect Online Banking",
+     "url": "https://www.ibtimes.co.uk/elon-musk-ai-lab-rsa-2048-encryption-rumours-1835610"
+    }
+   },
+   "official": {
+    "date": "2026-12-05",
+    "by": "Anthropic and OpenAI, joint statement",
+    "independent": false,
+    "finding": "Researchers at both labs found \"weaknesses in some of the cryptography that protects the internet\" that \"aren't an immediate threat to the public\", and did not say which algorithms. The US agencies' statement of 2 December names none either. Neither addresses RSA-2048.",
+    "source": {
+     "outlet": "Anthropic",
+     "title": "Joint statement from Anthropic and OpenAI on recent advances in cryptography",
+     "url": "https://www.anthropic.com/news/joint-statement-cryptography"
+    }
+   },
+   "outcome": "open",
+   "note": "AI did find weaknesses in cryptography in use, so the claim is not simply false, but no official account names RSA. No RSA-2048 key has been factored in public, and the Financial Times's unnamed sources said RSA-2048 was not compromised. A New York Times report, also on unnamed sources, places the weakness in elliptic curves. Open until an official account names the algorithms (paper §2.10).",
    "cause_before_claim": false
   }
  ],
