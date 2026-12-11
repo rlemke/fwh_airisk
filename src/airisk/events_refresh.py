@@ -252,8 +252,14 @@ def ask_claude(
     client: Any = None,
     log: Callable | None = None,
     claims: dict | None = None,
+    record_usage: Callable | None = None,
 ) -> dict:
-    """Run the search; return Claude's proposal, the URLs it saw, and token use."""
+    """Run the search; return Claude's proposal, the URLs it saw, and token use.
+
+    ``record_usage`` is the runtime's cost-ledger callback (``_record_usage``
+    in a handler payload): each turn is charged to the run as it is made, so
+    a run that fails half way still shows what it spent.
+    """
     if client is None:
         import anthropic
 
@@ -292,6 +298,14 @@ def ask_claude(
         stu = getattr(u, "server_tool_use", None)
         usage["web_search_requests"] += getattr(stu, "web_search_requests", 0) or 0
         usage["model"] = getattr(resp, "model", MODEL)
+        if record_usage is not None:
+            charged = record_usage(usage["model"] or MODEL, u) or {}
+            if charged.get("held") and log:
+                log(
+                    f"the run's budget is reached (${charged.get('run_usd') or 0:.2f} of "
+                    f"${charged.get('budget_usd') or 0:.2f}); finishing this search",
+                    level="warning",
+                )
         seen |= _seen_urls(resp.content)
         if resp.stop_reason == "refusal":
             raise RuntimeError(f"the model declined: {getattr(resp, 'stop_details', None)}")
@@ -512,7 +526,11 @@ def merge(
     return auto, decisions
 
 
-def refresh(log: Callable | None = None, client: Any = None) -> dict:
+def refresh(
+    log: Callable | None = None,
+    client: Any = None,
+    record_usage: Callable | None = None,
+) -> dict:
     """One weekly run: search, check, then write the overlay and the run's log."""
     from facetwork.domains.storage import is_remote
 
@@ -524,7 +542,12 @@ def refresh(log: Callable | None = None, client: Any = None) -> dict:
     auto = json.loads(S.read_text(ap)) if S.exists(ap) else None
     tracked = indicators.claims(auto)
     asked = ask_claude(
-        indicators.apply_auto(base, auto), today, client=client, log=log, claims=tracked
+        indicators.apply_auto(base, auto),
+        today,
+        client=client,
+        log=log,
+        claims=tracked,
+        record_usage=record_usage,
     )
     new_auto, decisions = merge(base, auto, asked["proposal"], today, asked["seen"], claims=tracked)
     indicators.validate_events(indicators.apply_auto(base, new_auto))

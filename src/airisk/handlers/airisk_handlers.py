@@ -102,7 +102,7 @@ def handle_events_refresh(params: dict[str, Any]) -> dict[str, Any]:
     """The weekly search for outages and hacks blamed on AI (see events_refresh)."""
     from ..events_refresh import refresh
 
-    out = refresh(log=params.get("_step_log"))
+    out = refresh(log=params.get("_step_log"), record_usage=params.get("_record_usage"))
     return {k: out[k] for k in ("added", "updated", "resolved", "rejected", "as_of", "log_path")}
 
 

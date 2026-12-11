@@ -240,3 +240,33 @@ def test_the_page_shows_whether_the_blame_held_up(sources_dir, tmp_path):
     paper = (tmp_path / "s" / "paper.html").read_text()
     assert 'id="held-up"' in index and "Did the AI blame hold up?" in index
     assert "2.9 Does the blame hold up?" in paper and "{{" not in paper
+
+
+def test_every_turn_is_charged_to_the_run_ledger():
+    c = _Client()
+    charged = []
+
+    def record(model, usage):
+        charged.append((model, usage))
+        return {"usd": 0.0, "held": False}
+
+    er.ask_claude(indicators.events(), TODAY, client=c, record_usage=record)
+    # both turns, each with the model that answered and the SDK usage object
+    # (which carries the web searches the ledger prices per request)
+    assert [m for m, _ in charged] == [er.MODEL, er.MODEL]
+    assert all(u.server_tool_use.web_search_requests == 2 for _, u in charged)
+
+
+def test_the_handler_passes_the_runtime_ledger_callback(monkeypatch):
+    from airisk.handlers import airisk_handlers as h
+
+    seen = {}
+
+    def fake_refresh(log=None, client=None, record_usage=None):
+        seen["record_usage"] = record_usage
+        return dict.fromkeys(("added", "updated", "resolved", "rejected", "as_of", "log_path"), 0)
+
+    monkeypatch.setattr(er, "refresh", fake_refresh)
+    cb = object()
+    h.handle({"_facet_name": "airisk.events.Refresh", "_record_usage": cb})
+    assert seen["record_usage"] is cb
