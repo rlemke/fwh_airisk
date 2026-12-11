@@ -33,7 +33,7 @@ from typing import Any
 
 from . import indicators
 
-MODEL = "claude-opus-5-5"
+MODEL = "claude-sonnet-5-5"
 #: Web search is billed per search, so both server tools are capped.
 MAX_SEARCHES = 30
 MAX_FETCHES = 20

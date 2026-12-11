@@ -162,7 +162,7 @@ def test_the_search_loop_resumes_a_paused_turn_and_collects_urls():
     out = er.ask_claude(indicators.events(), TODAY, client=c)
     assert len(c.calls) == 2 and out["seen"] == [OK]
     assert out["usage"]["web_search_requests"] == 4 and out["usage"]["turns"] == 2
-    assert c.calls[0]["model"] == "claude-opus-5-5"
+    assert c.calls[0]["model"] == "claude-sonnet-5-5"
     # a paused turn is resumed by resending, with no extra user message
     assert [m["role"] for m in c.calls[1]["messages"]] == ["user", "assistant"]
     assert er.merge(_base(), None, out["proposal"], TODAY, out["seen"], check=lambda u: 200)[1][
